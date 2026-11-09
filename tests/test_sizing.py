@@ -48,6 +48,16 @@ def test_a_nan_weight_keeps_the_holding_and_an_unweighted_holding_is_kept():
     assert decision.loc[2, "target_quantity"] == 5.0
 
 
+def test_a_symbol_without_a_close_is_sized_only_to_zero():
+    # Symbol 3 has no close on the bar: a zero weight still closes its holding,
+    # a nonzero weight cannot be sized and keeps it.
+    close = pd.Series({1: 10.0, 2: float("nan"), 3: float("nan")})
+    held = pd.DataFrame({"quantity": [5.0, 4.0]}, index=[2, 3])
+    decision = size_orders(pd.Series({1: 0.0, 2: 0.0, 3: 0.1, 4: 0.0}), close, held, capital=1_000.0)
+    assert decision["target_quantity"].to_dict() == {1: 0.0, 2: 0.0, 3: 4.0, 4: 0.0}
+    assert decision["order_quantity"].to_dict() == {1: 0.0, 2: -5.0, 3: 0.0, 4: 0.0}
+
+
 
 def _decision(target, order, skip=None):
     frame = pd.DataFrame({"target_quantity": target, "order_quantity": order})

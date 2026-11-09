@@ -578,7 +578,9 @@ def size_orders(
     """Size a bar's target weights in whole shares of ``capital`` at the bar's closes.
 
     A target quantity is ``weight * capital / close`` truncated toward zero;
-    a NaN weight, or a held symbol without a weight, keeps the holding.
+    a NaN weight, or a held symbol without a weight, keeps the holding. A
+    symbol without a close is sized only to zero: a zero weight closes it, any
+    other weight keeps the holding.
 
     Parameters
     ----------
@@ -610,7 +612,8 @@ def size_orders(
     marks = close.reindex(symbols)
     weight = weights.reindex(symbols)
     target = (weight * capital / marks).map(lambda q: float(math.trunc(q)) if math.isfinite(q) else q)
-    target = target.where(weight.notna(), position)
+    target = target.where(weight != 0, 0.0)
+    target = target.where(weight.notna() & target.notna(), position)
     return pd.DataFrame(
         {
             "weight": weight,
