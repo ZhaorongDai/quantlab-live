@@ -98,8 +98,9 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
 
 26. **A cache database needs the Rust live node.** A cache database needs `LiveNode.run()` with native adapters.
 
-27. **Upstream NautilusTrader issue 5428.** An IB start with positions held overnight aborts on an average-cost mismatch. This blocks the paper acceptance; it is tracked in #3.
-    - Check: the release notes for a fix, then the `ib_sandbox` smoke test with held positions.
+27. **Upstream NautilusTrader issue 5428.** An IB start with positions held overnight aborts on an average-cost mismatch. After the Gateway's daily restart IB returns no executions, so the adapter keeps IB's `avgCost`, which includes the commission, and the startup reconciliation compares it to the cached average at a relative tolerance of 0.0001; a small order's commission puts it about 1% off. It is tracked in #3.
+    - Workaround: the paper deployment runs rc8 with a local patch to the IB adapter: a position report whose average is IB's `avgCost` (no fills to replay it from) is reconciled on its opening only, as `AvgPxReconciliation::OpeningOnly`, and one rebuilt from fills is still compared. Nothing in this repository works around it.
+    - Check: the release notes for a fix, then start the `ib_sandbox` smoke test, or the paper node after a Gateway restart, with positions held overnight on an unpatched build.
 
 28. **SMART ids carry a SMART primary exchange.** Loading a raw `...=STK.SMART` id makes the IB adapter build a contract with primary exchange `SMART`, which IB may reject.
     - Check: the `ib_sandbox` smoke test (#11).
@@ -145,8 +146,12 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
     - Workaround: `IbkrFeeModel` values the earlier fills at the current fill's price when the order has no average price; only the commission's 1% cap depends on it (`brokers.py`).
     - Check: fill a market order larger than the top of the book in the sandbox and read `avg_px` in the fee model.
 
+40. **External positions outlive the venue's.** A position the startup reconciliation opened for holdings it found at IB (strategy `EXTERNAL`) stays open in the Redis cache after the venue's position is closed, so later starts load it again. `external_order_claims` claims orders, not these positions, so a strategy cannot take them over.
+    - Workaround: none in the code. The strategy's cash is the account's net liquidation less every open cached position at market (`trading/strategy.py`), so stale external positions understate its capital; they were deleted from Redis by hand. The capital the strategy gains that way is no profit, so the briefing's replay cannot reproduce it, and a new segment is started in the account history at the first bar valued on the corrected capital.
+    - Check: start a node with a position held at IB, close the position outside the node, start again and list the cache's open positions.
+
 ## Corporate actions in replay
 
-40. **A position's quantity cannot change from Python.** NautilusTrader has no Python call that changes an open position's quantity, so a split cannot be applied to a position held through it.
+41. **A position's quantity cannot change from Python.** NautilusTrader has no Python call that changes an open position's quantity, so a split cannot be applied to a position held through it.
     - Workaround: replay trades in split-adjusted engine units, one unit being the raw shares of one share at the replay's first bar. The prints and marks it is fed are split adjusted (`SplitTable`), the fee model converts units back to raw shares at the order's `ts_init` (entry 19), the `DividendModule` pays dividends per unit, and the records are converted to raw units when written (`replay.py`, `brokers.py`). An upstream patch for corporate actions is optional later work.
     - Check: look for a split or position-adjustment event on positions, or a cache method that sets a position's quantity, and replay a split without the conversion.
