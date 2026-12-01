@@ -1,6 +1,6 @@
-# NautilusTrader 2.0.0rc8: limitations and workarounds
+# NautilusTrader 2.0.0rc10: limitations and workarounds
 
-quantlab-live is pinned to NautilusTrader `2.0.0rc8`. Each entry below is a behaviour of that release that the code works around. When the pin moves (to a later release candidate or to `2.0.0` final), check every entry: read the release notes, run the probe, and remove the workaround once the limitation is gone. An entry that still holds stays, with the version it was checked on.
+quantlab-live is pinned to NautilusTrader `2.0.0rc10`. Every entry was checked again on rc10 when the pin moved from rc8. Each entry below is a behaviour of that release that the code works around. When the pin moves (to a later release candidate or to `2.0.0` final), check every entry: read the release notes, run the probe, and remove the workaround once the limitation is gone. An entry that still holds stays, with the version it was checked on.
 
 Each entry gives the limitation, the workaround and where it lives, and how to check it.
 
@@ -10,8 +10,8 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
    - Workaround: `QuantlabStrategy` keeps its first failure in `failure`, and `replay` raises it (`trading/strategy.py`, `replay.py`).
    - Check: raise in `on_data` and see whether `run()` raises or stops.
 
-2. **Configuration is read in `__new__`.** A Python `Strategy` subclass reads its `StrategyConfig` in `__new__`. An `ExecutionAlgorithm` takes its config in `__init__`. Python `FeeModel`, `FillModel` and `SimulationModule` subclasses must override `__new__` to take no arguments.
-   - Workaround: the subclasses override `__new__` (`trading/strategy.py`, `brokers.py`, `replay.py`).
+2. **Configuration is read in `__new__`.** A Python `Strategy` subclass reads its `StrategyConfig` in `__new__`. An `ExecutionAlgorithm` takes its config in `__init__`. Python `Strategy`, `ExecutionAlgorithm` and `DataActor` subclasses that take arguments must override `__new__`. Since rc9, `FeeModel`, `FillModel` and `SimulationModule` accept any arguments in `__new__` and need no override.
+   - Workaround: the strategy, algorithm and actor subclasses override `__new__` (`trading/strategy.py`, `trading/scheduled_execution.py`, `trading/components.py`, `live/node.py`).
    - Check: drop an override and construct the class with arguments.
 
 3. **An execution algorithm cannot see the kernel environment.** A Python `ExecutionAlgorithm` cannot read whether it runs live or in a backtest.
@@ -29,13 +29,13 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
 6. **Mixed time types.** `spawn_limit(expire_time=)` takes a datetime, while `order_factory` takes nanoseconds.
    - Workaround: converted at the call site (`trading/scheduled_execution.py`).
 
-7. **Order-event accessors are irregular.** `order.events()` is a method, and a spawned child's `init_event` can be None.
-   - Workaround: the outcome code does not rely on `init_event` (`trading/outcomes.py`).
+7. **Order-event accessors are irregular.** `order.events()` is a method. Since rc9 a spawned child has its `init_event`; on rc8 it could be None.
+   - Workaround: none needed; the outcome code never relied on `init_event` (`trading/outcomes.py`).
 
-8. **Orders are cancelled through the order object.** `Strategy.cancel_order` takes the order. It cancels a kept primary that was never sent locally.
+8. **Orders are cancelled by id.** `Strategy.cancel_order` takes the client order id. It cancels a kept primary that was never sent locally.
    - Workaround: used as is on resume (`trading/strategy.py`).
 
-9. **Two strategies need distinct order id tags.** Two strategies on one engine collide without distinct `order_id_tag` values.
+9. **Two strategies need distinct order id tags.** Two strategies on one engine need distinct `order_id_tag` values; since rc10 a duplicate tag raises ("Strategy order_id_tag conflict") instead of colliding silently.
    - Workaround: the tests set distinct tags.
 
 ## Backtest engine and simulated venue
@@ -48,7 +48,7 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
     - Workaround: backtest auction children are `GTD` limit orders that expire 1 second after the print. Backtest `DAY` limit children are given an expiry at the close (`trading/scheduled_execution.py`). The spec originally asked for `DAY` market orders, or marketable `DAY` limit orders for LOO/LOC.
     - Check: leave a `DAY` limit order working past the session close in a backtest.
 
-12. **GTD expiry is checked late.** GTD expiry is checked only on the instrument's next trade, after matching.
+12. **GTD expiry is checked late.** GTD expiry is checked only on the instrument's next data. Since rc9 it is checked before matching, so a late print no longer fills an expired order, but an order is still matchable at exactly its `expire_time`, and another instrument's trades never expire it.
     - Workaround: replay repeats each auction print 1 second later at the same price, so an unfilled child expires before anything else trades (`replay.py`).
     - Check: a GTD order with no later trade on its instrument.
 
@@ -76,7 +76,7 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
 19. **The fee model has no fill timestamp.**
     - Workaround: the split ratio is looked up at the order's `ts_init` (`brokers.py`).
 
-20. **Expiry orders carry no tags.** Expiry fills come from venue-generated `EXPIRATION-*` market orders with no tags.
+20. **Expiry orders are venue generated.** Expiry fills come from venue-generated `EXPIRATION-*` market orders. Since rc10 they carry a tag naming the venue (`EXPIRATION_SIM_CLOSE`).
     - Workaround: the fee model recognises them by their client order id and charges nothing (`brokers.py`).
 
 21. **Empty data is refused.** `add_data([])` raises "data was empty".
@@ -99,7 +99,9 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
 26. **A cache database needs the Rust live node.** A cache database needs `LiveNode.run()` with native adapters.
 
 27. **Upstream NautilusTrader issue 5428.** An IB start with positions held overnight aborts on an average-cost mismatch. After the Gateway's daily restart IB returns no executions, so the adapter keeps IB's `avgCost`, which includes the commission, and the startup reconciliation compares it to the cached average at a relative tolerance of 0.0001; a small order's commission puts it about 1% off. It is tracked in #3.
-    - Workaround: the paper deployment runs rc8 with a local patch to the IB adapter: a position report whose average is IB's `avgCost` (no fills to replay it from) is reconciled on its opening only, as `AvgPxReconciliation::OpeningOnly`, and one rebuilt from fills is still compared. Nothing in this repository works around it.
+    - rc9 allows one price tick of rounding on a kept `avgCost` (upstream 5430), which does not cover a stock's commission per share.
+    - Workaround: the paper deployment runs rc10 with a local patch to the IB adapter: a position report whose average is IB's `avgCost` (no fills to replay it from) is reconciled on its opening only, as `AvgPxReconciliation::OpeningOnly`, and one rebuilt from fills is still compared. Nothing in this repository works around it.
+    - Checked on rc10: an unpatched dry run of the paper node, on a copy of its Redis cache with positions held overnight, still aborts with "position recovery did not restore the reported average entry price"; the patched build starts.
     - Check: the release notes for a fix, then start the `ib_sandbox` smoke test, or the paper node after a Gateway restart, with positions held overnight on an unpatched build.
 
 28. **SMART ids carry a SMART primary exchange.** Loading a raw `...=STK.SMART` id makes the IB adapter build a contract with primary exchange `SMART`, which IB may reject.
@@ -122,8 +124,8 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
     - Workaround: in `Environment.SANDBOX` an auction child is a `DAY` order sent at the auction's time (`trading/scheduled_execution.py`).
     - Check: submit a market-on-open order through the sandbox execution client.
 
-34. **A live node hides Python failures.** An exception in a Python actor's `on_start` fails the hosted run ("Hosted run failed"), yet `LiveNode.run()` returns normally; an exception in a Python timer callback is logged and swallowed.
-    - Workaround: `run_node` reports a node whose start check never passed as failed, and the strategy keeps its first failure (entry 1) (`live/node.py`).
+34. **A live node hides Python failures.** An exception in a Python timer callback is logged and swallowed. Since rc10 an exception in a Python actor's `on_start` makes `LiveNode.run()` raise ("Failed to start trader"), as it makes `BacktestEngine.run()` raise.
+    - Workaround: `run_node` reports a node whose start check never passed as failed, and any exception from the run as its error; the strategy keeps its first failure (entry 1) (`live/node.py`).
     - Check: raise in an actor's `on_start` and see whether `run()` raises.
 
 35. **The Redis cache cannot select a database.** `RedisCacheConfig` takes no database index.
@@ -146,8 +148,9 @@ Each entry gives the limitation, the workaround and where it lives, and how to c
     - Workaround: `IbkrFeeModel` values the earlier fills at the current fill's price when the order has no average price; only the commission's 1% cap depends on it (`brokers.py`).
     - Check: fill a market order larger than the top of the book in the sandbox and read `avg_px` in the fee model.
 
-40. **External positions outlive the venue's.** A position the startup reconciliation opened for holdings it found at IB (strategy `EXTERNAL`) stays open in the Redis cache after the venue's position is closed, so later starts load it again. `external_order_claims` claims orders, not these positions, so a strategy cannot take them over.
-    - Workaround: none in the code. The strategy's cash is the account's net liquidation less every open cached position at market (`trading/strategy.py`), so stale external positions understate its capital; they were deleted from Redis by hand. The capital the strategy gains that way is no profit, so the briefing's replay cannot reproduce it, and a new segment is started in the account history at the first bar valued on the corrected capital.
+40. **External positions outlive the venue's (rc8).** On rc8 a position the startup reconciliation opened for holdings it found at IB (strategy `EXTERNAL`) stayed open in the Redis cache after the venue's position was closed, so later starts loaded it again and the strategy's cash, the account's net liquidation less every open cached position at market (`trading/strategy.py`), understated its capital. `external_order_claims` claims orders, not these positions, so a strategy cannot take them over.
+    - Checked on rc10: a dry run of the paper node on a copy of its rc8-written Redis cache, after its external holdings were sold at IB, reconciled them to flat and left only the strategy's positions open, so the strategy's cash is IB's again.
+    - Workaround: none in the code. On rc8 the stale positions were deleted from Redis by hand. The capital the strategy gains when they go is no profit, so the briefing's replay cannot reproduce it, and a new segment is started in the account history at the first bar valued on the corrected capital.
     - Check: start a node with a position held at IB, close the position outside the node, start again and list the cache's open positions.
 
 ## Corporate actions in replay

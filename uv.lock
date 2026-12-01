@@ -2136,18 +2136,22 @@ wheels = [
 
 [[package]]
 name = "nautilus-trader"
-version = "2.0.0rc8"
+version = "2.0.0rc10"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/b7/c66cfc72f660b1214b6724717af2f58f23cecfca6f03c78266890762a419/nautilus_trader-2.0.0rc8.tar.gz", hash = "sha256:b5a1caffbb3a2e1a4a1259a33ca2f058d2e703f6efe06780e63fd48b1a79e973", size = 13003547, upload-time = "2026-10-29T02:10:19.905Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/bb/e7cd63cea4b0cb94cd1c02e5980fb4d1ac77bbcaee6c8c310faa5d7ba467/nautilus_trader-2.0.0rc10.tar.gz", hash = "sha256:ff3aa1e965ba47e274967db455e78552a5300639281ffc8471fdf645fc7dfc48", size = 15312650, upload-time = "2026-11-30T20:00:51.419Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/ad/316bdbbb0717d92259aa87e64a25ff11c196fc282239a8af0f552228d70f/nautilus_trader-2.0.0rc8-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:5a27e015285f493cf4f5f9adb669452f4e20bde9d5ded3839da68e7e4bc80990", size = 63605696, upload-time = "2026-10-29T02:09:24.921Z" },
-    { url = "https://files.pythonhosted.org/packages/14/bc/705110bf78ccf1d1b22f63bdfdac96b6a7794fda3fda81e5dfa61a1b64ab/nautilus_trader-2.0.0rc8-cp313-cp313-manylinux_2_34_aarch64.whl", hash = "sha256:ddefb0d84ece4a7efe228f0115a8887f702449369a1c642267f4ca4022b2479d", size = 69445828, upload-time = "2026-10-29T02:09:32.086Z" },
-    { url = "https://files.pythonhosted.org/packages/57/e6/e8c78f9f36eccfda766d6a3b08d194dbdb837593e7a02c21aded1fd341cb/nautilus_trader-2.0.0rc8-cp313-cp313-manylinux_2_34_x86_64.whl", hash = "sha256:c6cb90b69f2a0802f0c87ec14a328e1a467a05a206b13dad8f6ab8efec388b0f", size = 74016349, upload-time = "2026-10-29T02:09:39.474Z" },
-    { url = "https://files.pythonhosted.org/packages/15/fd/d4cf7ff6b7ab61ee5f0b6279fa9483afce5bcac52ea984fca386214b539b/nautilus_trader-2.0.0rc8-cp313-cp313-win_amd64.whl", hash = "sha256:08949c112bcd00f8ba68a091b634106f12f4d75922e421c3217347fe9ca10664", size = 68308781, upload-time = "2026-10-29T02:09:46.912Z" },
-    { url = "https://files.pythonhosted.org/packages/91/a5/8e10a7c2ef653dd7b8aa1f574d41bb321e4c9d06bce8da59000cfb25a796/nautilus_trader-2.0.0rc8-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:bce53a95a48721d1eda338d09a247548535f4970bc35aa1c7f7190e2b1dbbecb", size = 63589100, upload-time = "2026-10-29T02:09:53.504Z" },
-    { url = "https://files.pythonhosted.org/packages/2e/aa/3afb3b386495a2423569ebac1a940e5070896c93a5fab733f2b7afa7d64c/nautilus_trader-2.0.0rc8-cp314-cp314-manylinux_2_34_aarch64.whl", hash = "sha256:f6778fa094785a5f4cf30b0ebdea085e1f3d6e54cfa972dabe1683c736dd4db6", size = 69444358, upload-time = "2026-10-29T02:10:01.046Z" },
-    { url = "https://files.pythonhosted.org/packages/62/b1/11f2a19bc973d14f8da3c04ff41ed76009e5359ff641143d298726871da6/nautilus_trader-2.0.0rc8-cp314-cp314-manylinux_2_34_x86_64.whl", hash = "sha256:40b67dd1b91c9b553d755bc2ac48c0d0e5fa9496a8089efde7b564d7280a6f21", size = 74028060, upload-time = "2026-10-29T02:10:08.923Z" },
-    { url = "https://files.pythonhosted.org/packages/2f/57/ba3513532029ae1cb4a3ffd205f93fd941427aa21d1c748788970a9d9067/nautilus_trader-2.0.0rc8-cp314-cp314-win_amd64.whl", hash = "sha256:2bb74a7c64036f590f8b9e575d3fa7c7d76e924b51b28b3dedd6292913da4670", size = 68270020, upload-time = "2026-10-29T02:10:16.358Z" },
+    { url = "https://files.pythonhosted.org/packages/09/36/3ab725ca55dcd59fbd54ff395da08c445cf50a69fe55e73bcb99703997d6/nautilus_trader-2.0.0rc10-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:c7733121ea820f75a59a2931ddc955e5fe62f6c11223888df322c19ab93d3c05", size = 70351199, upload-time = "2026-11-30T19:54:01.013Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/44/8495b6bc1f73a92513d3e5a941257a0ebc1a5cb3b54b7525166fc605aab1/nautilus_trader-2.0.0rc10-cp313-cp313-manylinux_2_34_aarch64.whl", hash = "sha256:9235e1ca7eda6a5c53222da6aec9944aaff3d9f66db517064ac124e8bb461461", size = 77435391, upload-time = "2026-11-30T19:54:07.073Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/76/646ef2d84a538991c6b2a8a61c12d5b0ea001b61af0ae08755ac47d443ae/nautilus_trader-2.0.0rc10-cp313-cp313-manylinux_2_34_x86_64.whl", hash = "sha256:95a69f10da998add261980d0d9e4555c1c2529561f8b06b9a97eab4ad4273df6", size = 82470915, upload-time = "2026-11-30T19:54:12.267Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/c9/f32e98d6e2c874701e6dade6cc87b8f45d2e0451934d19e355f337763d90/nautilus_trader-2.0.0rc10-cp313-cp313-win_amd64.whl", hash = "sha256:5e9f394fba25e8b6d176bb41276c7ef4ce6ecc6090a2569cffe2013aafbf2944", size = 76168143, upload-time = "2026-11-30T19:54:16.714Z" },
+    { url = "https://files.pythonhosted.org/packages/db/3f/83fafb34c423d53ebf4b69b92a5e57536a7252cab1f5bf4634009fa91f5b/nautilus_trader-2.0.0rc10-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:5ba5a2763c16a9dfbdf455ec992d96b0e2582265d81a391956183be748eb1c20", size = 70327461, upload-time = "2026-11-30T19:54:21.163Z" },
+    { url = "https://files.pythonhosted.org/packages/92/50/4ef71857cb131d28a2e97d330845723bfafe1d77107e98730b01e8224b23/nautilus_trader-2.0.0rc10-cp314-cp314-manylinux_2_34_aarch64.whl", hash = "sha256:d124dd2d0ebd3fff25a2926df80cd81e4ad644e782e7bf9586c68c2fa0328f1e", size = 77436861, upload-time = "2026-11-30T19:54:25.354Z" },
+    { url = "https://files.pythonhosted.org/packages/33/58/fb4c1092d789b90b8350ed636a5093d8eebcf47c0b0e50d13b87d769dc26/nautilus_trader-2.0.0rc10-cp314-cp314-manylinux_2_34_x86_64.whl", hash = "sha256:375adac56a6ed89621acae6929c3feff5aebe52cf92e0bdb8d584fd9dd67f1ad", size = 82480399, upload-time = "2026-11-30T19:54:29.923Z" },
+    { url = "https://files.pythonhosted.org/packages/06/c5/796373f02d5911e4ad22d6b0d583a01563b8888e83e8b2cceea0ff400781/nautilus_trader-2.0.0rc10-cp314-cp314-win_amd64.whl", hash = "sha256:1f74a6d4c2050dade245e30b9d1603f5b66fbce70fc8f44a7079cf98685a8061", size = 76122461, upload-time = "2026-11-30T19:54:34.849Z" },
+    { url = "https://files.pythonhosted.org/packages/61/52/c8f324db4f6cfd2557c13370d5b51d448acd82062f2bfd202f1a4d419460/nautilus_trader-2.0.0rc10-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:7b59fbe227509456fd210a6b2632eca1ec9e5e2d08c8b1b845c202f6239dd922", size = 70330454, upload-time = "2026-11-30T19:54:39.246Z" },
+    { url = "https://files.pythonhosted.org/packages/23/2b/3d0ac6d3cd7e2055aba359ccbd469b9227565079d2ec97a792fc94dd449e/nautilus_trader-2.0.0rc10-cp315-cp315-manylinux_2_34_aarch64.whl", hash = "sha256:bdffee19f05e427b271cb423b1f4fa243eaac64acde65a44ddf0c14886279d99", size = 77437063, upload-time = "2026-11-30T19:54:43.456Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/cb/5af1fac526d7a75519430fcd20ea687502d6478e1e808c5eb5cbe4f5097c/nautilus_trader-2.0.0rc10-cp315-cp315-manylinux_2_34_x86_64.whl", hash = "sha256:c8a395fcc1a3921bd555a1c52c7fa79ede75346c4ea8379742355ea840c7c33a", size = 82480022, upload-time = "2026-11-30T19:54:47.959Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/45/d6adef15a6fe15df636729fe84beb8733d1e24da7dd4adbdd32d7f4843db/nautilus_trader-2.0.0rc10-cp315-cp315-win_amd64.whl", hash = "sha256:d07ab37293413192ac53b9f4e8bfa2e905004a77e7660a1ca5c9eb91f010241e", size = 76123770, upload-time = "2026-11-30T19:54:52.175Z" },
 ]
 
 [[package]]
@@ -3421,7 +3425,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "exchange-calendars" },
-    { name = "nautilus-trader", specifier = "==2.0.0rc8" },
+    { name = "nautilus-trader", specifier = "==2.0.0rc10" },
     { name = "pyarrow" },
     { name = "quantlab-py", extras = ["all"], editable = "../quantlab" },
     { name = "quantlab-py", extras = ["mosek"], marker = "extra == 'mosek'", editable = "../quantlab" },
@@ -3436,7 +3440,7 @@ dev = [
 
 [[package]]
 name = "quantlab-py"
-version = "0.2.0"
+version = "0.4.0"
 source = { editable = "../quantlab" }
 dependencies = [
     { name = "bottleneck" },
@@ -3537,6 +3541,7 @@ provides-extras = ["massive", "optimize", "mosek", "tabkit", "gbdt", "wandb", "a
 dev = [
     { name = "ipykernel", specifier = ">=7.3.0" },
     { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-xdist", specifier = ">=3.8.0" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "ruff", specifier = ">=0.16.10" },

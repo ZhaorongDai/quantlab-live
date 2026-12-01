@@ -53,7 +53,7 @@ import pandas as pd
 import polars as pl
 import xarray as xr
 
-from quantlab.backtest.predefined.us_equity import USEquityCrossectionSelectStockVectorBt
+from quantlab.backtest.predefined.us_equity import USEquityVectorBt
 from quantlab.backtest.predefined.weights import WeightsVectorBt
 from quantlab.backtest.config import CrossSectionBacktestConfig, WeightsBacktestConfig
 from quantlab.dataset.config import CrspDatasetConfig, SharadarDatasetConfig
@@ -345,7 +345,7 @@ def build_model_run(
     factor().build(day(0), day(len(stored) - 1))
     trained = model(root / "train").collect()
     checkpoint = trained.train()
-    backtester = USEquityCrossectionSelectStockVectorBt(
+    backtester = USEquityVectorBt(
         CrossSectionBacktestConfig(
             price_dataset=dataset,
             model=model(root / "run_model"),
@@ -417,7 +417,7 @@ def build_constructor_run(
         coords={"timestamp": window, "symbol": symbols},
     )
     rule.bind(labels)
-    backtester = USEquityCrossectionSelectStockVectorBt(
+    backtester = USEquityVectorBt(
         CrossSectionBacktestConfig(
             price_dataset=dataset,
             start_date=first.strftime("%Y-%m-%d"),

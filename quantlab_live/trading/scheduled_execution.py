@@ -350,7 +350,7 @@ class ScheduledExecution(ExecutionAlgorithm):
         When and how the orders trade.
     environment : nautilus_trader.common.Environment
         The kernel's environment. A Python ``ExecutionAlgorithm`` of
-        NautilusTrader 2.0.0rc8 cannot read it, so whoever builds the kernel
+        NautilusTrader 2.0.0rc10 cannot read it, so whoever builds the kernel
         passes it.
     session : Session, optional
         The one session the orders trade in (a live node's day); by default

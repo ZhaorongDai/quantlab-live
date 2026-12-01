@@ -11,7 +11,7 @@ requires-python = ">=3.13"
 dependencies = [
     "quantlab-py[all]",
     # v2 is a release candidate; the pin moves only for a needed fix or to 2.0.0 final.
-    "nautilus-trader==2.0.0rc8",
+    "nautilus-trader==2.0.0rc10",
     "pyarrow",
     "exchange-calendars",
 ]

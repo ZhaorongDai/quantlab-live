@@ -8,7 +8,7 @@ change when the broker does. Profiles exist for real brokers only:
 
 - ``ibkr_paper`` and ``ibkr_real``: Interactive Brokers through the IB
   Gateway, with IB's simplified primary-exchange instrument ids
-  (``BRK-B.NYSE``);
+  (``BRK B.NYSE``);
 - ``ib_sandbox``: IB's market data with NautilusTrader's sandbox execution
   client, on IB's raw ids on one ``SMART`` venue (``BRK B=STK.SMART``), so
   one sandbox venue and one account cover every instrument.
@@ -116,10 +116,6 @@ class IbkrFeeModel(FeeModel):
         engine.add_venue(..., fee_model=IbkrFeeModel(splits.shares_per_unit))
     """
 
-    def __new__(cls, *args, **kwargs):
-        # The native base takes no arguments; __init__ keeps them.
-        return super().__new__(cls)
-
     def __init__(self, shares_per_unit: Callable[[InstrumentId, int], float] | None = None):
         super().__init__()
         self._shares_per_unit = shares_per_unit or (lambda instrument_id, ts_ns: 1.0)
@@ -204,18 +200,19 @@ def ib_local_symbol(ticker: str) -> str:
 def primary_exchange_id(ticker: str | None, exchange: str | None) -> InstrumentId | None:
     """Return IB's simplified id of a listing, ``<symbol>.<primary exchange>``.
 
-    The symbol is IB's local symbol with its space as a hyphen.
+    The symbol is IB's local symbol, a share class after a space, as the IB
+    adapter spells it by default (``share_class_space``).
 
     Examples
     --------
     >>> primary_exchange_id("BRK.B", "NYSE"), primary_exchange_id("IMO", "NYSEMKT")
-    (InstrumentId('BRK-B.NYSE'), InstrumentId('IMO.AMEX'))
+    (InstrumentId('BRK B.NYSE'), InstrumentId('IMO.AMEX'))
     >>> primary_exchange_id("XYZ", "OTC") is None, primary_exchange_id("FB", None) is None
     (True, True)
     """
     if ticker is None or exchange not in IB_EXCHANGES:
         return None
-    return InstrumentId.from_str(f"{ib_local_symbol(ticker).replace(' ', '-')}.{IB_EXCHANGES[exchange]}")
+    return InstrumentId.from_str(f"{ib_local_symbol(ticker)}.{IB_EXCHANGES[exchange]}")
 
 
 def smart_id(ticker: str | None, exchange: str | None) -> InstrumentId | None:
@@ -396,7 +393,7 @@ def profile(
     Examples
     --------
     >>> paper = profile("ibkr_paper", port=4002, account_id="DU123")
-    >>> paper.real_money, [c.name for c in paper.exec_clients({InstrumentId.from_str("BRK-B.NYSE")})]
+    >>> paper.real_money, [c.name for c in paper.exec_clients({InstrumentId.from_str("BRK B.NYSE")})]
     (False, ['IB'])
     >>> profile("ib_sandbox", starting_cash=10_000).exec_clients(set())[0].config.venue
     Venue('SMART')

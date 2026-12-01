@@ -57,13 +57,13 @@ def test_ibkr_maps_symbols_to_simplified_primary_exchange_ids(run):
     security_map = _build("ibkr_paper", run, BARS[0])
     assert _ids(security_map) == {
         10001: "FB.NASDAQ",
-        10002: "BRK-B.NYSE",
+        10002: "BRK B.NYSE",
         10003: "IMO.AMEX",
         10004: "GLD.ARCA",
         10005: "CBOE.BATS",
         10006: None,
     }
-    assert security_map.to_symbol(InstrumentId.from_str("BRK-B.NYSE")) == 10002
+    assert security_map.to_symbol(InstrumentId.from_str("BRK B.NYSE")) == 10002
     assert security_map.to_symbol(InstrumentId.from_str("AAPL.NASDAQ")) is None
     assert _ids(_build("ibkr_real", run, BARS[0])) == _ids(security_map)
 
@@ -125,7 +125,7 @@ def test_replay_maps_every_symbol_to_itself_on_the_sim_venue():
     assert identity.to_symbol(InstrumentId.from_str("BRK-B.NYSE")) is None
 
 
-LOADED = {InstrumentId.from_str("BRK-B.NYSE"), InstrumentId.from_str("META.NASDAQ")}
+LOADED = {InstrumentId.from_str("BRK B.NYSE"), InstrumentId.from_str("META.NASDAQ")}
 
 
 def test_ibkr_profiles_trade_through_ib_with_simplified_ids():

@@ -185,10 +185,6 @@ class DividendModule(SimulationModule):
         engine.add_venue(..., modules=[DividendModule(payments)])
     """
 
-    def __new__(cls, *args, **kwargs):
-        # The native base takes no arguments; __init__ keeps them.
-        return super().__new__(cls)
-
     def __init__(self, payments: list[tuple[int, InstrumentId, float]]):
         super().__init__()
         self._payments = list(payments)
@@ -233,10 +229,6 @@ class ProportionalSlippage(FillModel):
 
         replay(run_dir, fill_model=ProportionalSlippage(0.001))
     """
-
-    def __new__(cls, *args, **kwargs):
-        # The native base takes no arguments; __init__ keeps them.
-        return super().__new__(cls)
 
     def __init__(self, rate: float):
         super().__init__()

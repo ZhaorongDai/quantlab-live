@@ -85,7 +85,7 @@ class LiveConfig:
         Stores the run reads that may end before the bar
         (``quantlab_gate.prepare_day``).
     redis_host, redis_port, redis_db :
-        The node's cache database. NautilusTrader 2.0.0rc8 cannot select a
+        The node's cache database. NautilusTrader 2.0.0rc10 cannot select a
         Redis database, so ``redis_db`` must stay 0: paper and real money
         use separate Redis instances.
     gateway_host : str, default ``"127.0.0.1"``
@@ -166,7 +166,7 @@ class LiveConfig:
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", self.start_after):
             raise ValueError(f"start_after must be 'HH:MM', not {self.start_after!r}")
         if self.redis_db != 0:
-            raise ValueError("redis_db must be 0: NautilusTrader 2.0.0rc8 cannot select a Redis database")
+            raise ValueError("redis_db must be 0: NautilusTrader 2.0.0rc10 cannot select a Redis database")
         if self.max_notional_per_order is not None and not self.max_notional_per_order > 0:
             raise ValueError(f"max_notional_per_order must be positive, not {self.max_notional_per_order!r}")
         self.risk_engine_config()  # validates the submit rate
