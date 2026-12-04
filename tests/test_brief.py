@@ -137,6 +137,17 @@ def test_without_a_segment_there_is_nothing_to_replay(live_dir):
     assert briefing.checks == ()
 
 
+def test_a_segment_starting_at_the_briefed_close_has_nothing_to_replay_yet(live_dir):
+    # A new segment over held positions: its first close is the replay's starting capital.
+    first = records.read_account_history(live_dir / "account.toml")[0]
+    (live_dir / "account.toml").unlink()
+    segment = records.Segment(CLOSED, first.live_dir, first.run, first.broker)
+    assert records.record_segment(live_dir / "account.toml", segment, records.read_outcomes(live_dir, BARS[0]))
+    briefing = brief(live_dir, TODAY, mailer=RecordingMailer())
+    assert briefing.replay_equity is None and briefing.attribution == {}
+    assert briefing.checks == ()
+
+
 def test_an_order_live_made_beyond_the_replay_and_left_unfilled_nets_out(live_dir):
     outcomes = records.read_outcomes(live_dir, BARS[0])
     outcomes.loc[A, ["order_quantity", "status"]] = [600.0, "partially_filled"]

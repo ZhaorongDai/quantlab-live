@@ -237,7 +237,8 @@ def briefing(live_dir, date) -> Briefing:
             values["foreign"] = dict(snapshot.foreign)
         except FileNotFoundError:
             pass
-        if segment is not None and segment.start <= bar:
+        # At the segment's first close the replay is only its starting capital: nothing to compare yet.
+        if segment is not None and segment.start < bar:
             try:
                 values.update(_against_replay(live_dir, config, segment, bar, equity, checks))
             except Exception as error:  # noqa: BLE001
